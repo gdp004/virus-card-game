@@ -796,11 +796,11 @@
 
     btnToggleDiscard.disabled = !myTurn;
     btnToggleDiscard.classList.toggle('is-active', uiMode === 'discard');
-    btnToggleDiscard.textContent = uiMode === 'discard' ? 'Exit Discard' : 'Discard Cards';
+    btnToggleDiscard.textContent = uiMode === 'discard' ? 'Exit Discard' : 'Discard a Card';
 
     btnConfirmDiscard.classList.toggle('hidden', uiMode !== 'discard');
-    btnConfirmDiscard.textContent = `Discard (${discardSelection.size})`;
-    btnConfirmDiscard.disabled = discardSelection.size === 0;
+    btnConfirmDiscard.textContent = discardSelection.size === 1 ? 'Discard Card' : 'Discard';
+    btnConfirmDiscard.disabled = discardSelection.size !== 1;
 
     btnCancel.classList.toggle('hidden', uiMode !== 'targeting');
   }
@@ -812,7 +812,7 @@
 
     if (uiMode === 'discard') {
       bar.classList.remove('hidden');
-      text.textContent = 'Select 1 to 3 cards to discard and draw replacements.';
+      text.textContent = 'Select 1 card to discard and draw a replacement.';
       controls.innerHTML = '';
       return;
     }
@@ -881,8 +881,12 @@
   function handleHandCardClick(card, valid) {
     if (uiMode === 'discard') {
       AudioFX.play('click');
-      if (discardSelection.has(card.id)) discardSelection.delete(card.id);
-      else discardSelection.add(card.id);
+      if (discardSelection.has(card.id)) {
+        discardSelection.clear();
+      } else {
+        discardSelection.clear();
+        discardSelection.add(card.id);
+      }
       renderGame();
       return;
     }

@@ -557,8 +557,8 @@ function applyDiscard(state, playerId, cardIds, rng = Math.random) {
   if (!current || current.id !== playerId) {
     return { ok: false, error: 'It is not your turn.' };
   }
-  if (!Array.isArray(cardIds) || cardIds.length < 1 || cardIds.length > HAND_SIZE) {
-    return { ok: false, error: 'Pick 1 to 3 cards to discard.' };
+  if (!Array.isArray(cardIds) || cardIds.length !== 1) {
+    return { ok: false, error: 'You can only discard 1 card per turn.' };
   }
   const uniqueIds = [...new Set(cardIds)];
   const toDiscard = [];
@@ -577,7 +577,7 @@ function applyDiscard(state, playerId, cardIds, rng = Math.random) {
     fx: 'discard',
     actorId: current.id,
     count,
-    summary: `${current.name} discarded ${count} card${count === 1 ? '' : 's'}.`,
+    summary: `${current.name} discarded 1 card.`,
   };
   pushLog(state, event.summary, 'discard', { actorId: current.id });
 

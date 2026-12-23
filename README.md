@@ -7,7 +7,7 @@ A fast, tactile multiplayer card game built with **Node.js, Express, Socket.IO**
 ## Game Rules
 
 - **Goal:** Be the first player to have **4 different healthy organs** — **Brain, Heart, Stomach, and Bone** (vaccinated and immunized organs count as healthy).
-- **Hand & Turn:** Hold 3 cards. On your turn, either **play 1 card** or **discard 1–3 cards**, then draw back up to 3.
+- **Hand & Turn:** Hold 3 cards. On your turn, either **play 1 card** or **discard 1 card**, then draw back up to 3.
 - **Deck (64 cards):**
   - **20 Organs:** 5× Brain, 5× Heart, 5× Stomach, 5× Bone
   - **16 Viruses:** 4 per organ (1st infects, 2nd destroys; cancels a vaccine)

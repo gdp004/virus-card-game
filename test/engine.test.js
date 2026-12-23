@@ -261,7 +261,7 @@ test('body swap exchanges entire bodies including immunized organs and detects i
   assert.equal(state.players[1].body.length, 0);
 });
 
-test('discard refills hand and reshuffles discard pile when draw deck runs dry', () => {
+test('discard allows exactly 1 card, rejects multiple, and reshuffles when draw deck runs dry', () => {
   const state = makeControlledGame(
     [
       { id: 'd1', kind: 'organ', organ: 'brain' },
@@ -276,7 +276,11 @@ test('discard refills hand and reshuffles discard pile when draw deck runs dry',
     { id: 'x2', kind: 'medicine', organ: 'heart' },
   ];
 
-  const res = applyDiscard(state, 'p1', ['d1', 'd2']);
+  // Multi-card and empty discards must fail
+  assert.equal(applyDiscard(state, 'p1', []).ok, false);
+  assert.equal(applyDiscard(state, 'p1', ['d1', 'd2']).ok, false);
+
+  const res = applyDiscard(state, 'p1', ['d1']);
   assert.equal(res.ok, true);
   assert.equal(state.players[0].hand.length, 3);
   assert.equal(state.deck.length, 2);

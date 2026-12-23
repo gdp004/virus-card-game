@@ -11,7 +11,7 @@
       <div class="rules-grid">
         <div class="rule-box">
           <h4>Your Turn</h4>
-          <p>Hold 3 cards. Either <strong>play 1 card</strong> or <strong>discard 1–3 cards</strong>, then automatically draw back up to 3.</p>
+          <p>Hold 3 cards. Either <strong>play 1 card</strong> or <strong>discard 1 card</strong>, then automatically draw back up to 3.</p>
         </div>
         <div class="rule-box">
           <h4>Organs (4 Types)</h4>

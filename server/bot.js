@@ -188,7 +188,7 @@ function chooseBotAction(state, botId) {
     }
   }
   if (discardIds.length === 0) {
-    // Discard 1–2 cards that aren't immediately useful (keep treatments like thief/swap)
+    // Discard the single least useful card (keep treatments like thief/swap)
     const ranked = bot.hand.slice().sort((a, b) => {
       const weight = (c) => {
         if (c.kind === 'treatment' && (c.treatment === 'thief' || c.treatment === 'body_swap')) return 10;
@@ -200,12 +200,9 @@ function chooseBotAction(state, botId) {
       return weight(a) - weight(b);
     });
     discardIds.push(ranked[0].id);
-    if (ranked.length > 1 && Math.random() < 0.45 && ranked[1].kind !== 'treatment') {
-      discardIds.push(ranked[1].id);
-    }
   }
 
-  return { type: 'discard', cardIds: discardIds.slice(0, 3) };
+  return { type: 'discard', cardIds: discardIds.slice(0, 1) };
 }
 
 module.exports = { chooseBotAction };

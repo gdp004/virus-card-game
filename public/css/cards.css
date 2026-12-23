@@ -1,0 +1,506 @@
+/* Physical Printed Card Stock */
+.vcard {
+  position: relative;
+  width: 122px;
+  height: 170px;
+  border-radius: var(--r-card);
+  background: var(--cream);
+  color: var(--ink);
+  border: 2.5px solid var(--ink);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  user-select: none;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.16s ease, filter 0.16s ease;
+  overflow: hidden;
+}
+
+/* Inner printed border frame */
+.vcard::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(26, 38, 41, 0.16);
+  pointer-events: none;
+}
+
+/* Color themes per card */
+.vcard.theme-brain { --card-accent: var(--organ-brain); --card-tint: var(--organ-brain-tint); }
+.vcard.theme-heart { --card-accent: var(--organ-heart); --card-tint: var(--organ-heart-tint); }
+.vcard.theme-stomach { --card-accent: var(--organ-stomach); --card-tint: var(--organ-stomach-tint); }
+.vcard.theme-bone { --card-accent: var(--organ-bone); --card-tint: var(--organ-bone-tint); }
+.vcard.theme-treatment { --card-accent: var(--organ-treat); --card-tint: var(--organ-treat-tint); }
+
+/* Virus cards have subtle diagonal hatching accent on tint */
+.vcard.kind-virus .vcard-art-well {
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(26, 38, 41, 0.045),
+      rgba(26, 38, 41, 0.045) 6px,
+      transparent 6px,
+      transparent 12px
+    );
+}
+
+/* Medicine cards have subtle clean cross-grid radial sheen */
+.vcard.kind-medicine .vcard-art-well {
+  background-image: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.85) 0%, transparent 65%);
+}
+
+/* Treatment cards get dark header ribbon */
+.vcard.kind-treatment {
+  background: linear-gradient(180deg, #fffaf0 0%, #efe7d6 100%);
+}
+
+.vcard-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.vcard-type-pill {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--card-accent);
+  color: #fff;
+}
+
+.vcard.kind-treatment .vcard-type-pill {
+  background: #b45309;
+}
+
+.vcard-corner-icon {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vcard-art-well {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  margin: 5px 0;
+  border-radius: 9px;
+  background-color: var(--card-tint);
+  border: 1.5px solid rgba(26, 38, 41, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.vcard-art-well svg {
+  width: 100%;
+  height: 100%;
+  max-width: 78px;
+  max-height: 78px;
+  display: block;
+}
+
+.vcard-foot {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.vcard-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.vcard-desc {
+  margin-top: 2px;
+  font-size: 0.58rem;
+  font-weight: 600;
+  line-height: 1.18;
+  color: var(--ink-muted);
+}
+
+/* Hand Card Interactive States */
+.hand-card-wrap {
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hand-card-wrap:hover:not(.is-unplayable):not(:disabled) {
+  transform: translateY(-16px) scale(1.05);
+  z-index: 8;
+}
+
+.hand-card-wrap:hover .vcard {
+  box-shadow: 0 12px 0 rgba(12, 26, 29, 0.28), 0 22px 32px rgba(0, 0, 0, 0.35);
+}
+
+.hand-card-wrap.is-selected {
+  transform: translateY(-20px) scale(1.06);
+  z-index: 10;
+}
+
+.hand-card-wrap.is-selected .vcard {
+  border-color: #d97706;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.85), 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.hand-card-wrap.is-discard-selected {
+  transform: translateY(-12px) rotate(-2deg);
+}
+
+.hand-card-wrap.is-discard-selected .vcard {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.85), 0 10px 22px rgba(0, 0, 0, 0.32);
+}
+
+.discard-stamp {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(220, 38, 38, 0.18);
+  border-radius: var(--r-card);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.discard-stamp span {
+  transform: rotate(-14deg);
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: #dc2626;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  padding: 3px 9px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.hand-card-wrap.is-unplayable {
+  opacity: 0.56;
+  filter: saturate(0.55);
+  cursor: not-allowed;
+}
+
+.hand-card-wrap.is-unplayable.allow-discard {
+  opacity: 0.92;
+  filter: none;
+  cursor: pointer;
+}
+
+.unplayable-badge {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: #1a2629;
+  color: rgba(253, 248, 239, 0.85);
+  border: 1.5px solid rgba(253, 248, 239, 0.35);
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+/* Compact Size Variants */
+.vcard.size-sm {
+  width: 72px;
+  height: 100px;
+  padding: 5px;
+  border-radius: 10px;
+  border-width: 2px;
+  box-shadow: 0 3px 0 rgba(12, 26, 29, 0.35), 0 6px 12px rgba(0, 0, 0, 0.22);
+}
+
+.vcard.size-sm::before {
+  inset: 3px;
+  border-radius: 7px;
+}
+
+.vcard.size-sm .vcard-type-pill,
+.vcard.size-sm .vcard-desc {
+  display: none;
+}
+
+.vcard.size-sm .vcard-head {
+  justify-content: flex-end;
+  min-height: 12px;
+}
+
+.vcard.size-sm .vcard-corner-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.vcard.size-sm .vcard-art-well {
+  margin: 2px 0;
+  border-radius: 6px;
+}
+
+.vcard.size-sm .vcard-title {
+  font-size: 0.64rem;
+}
+
+.vcard.size-md {
+  width: 96px;
+  height: 134px;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(12, 26, 29, 0.32), 0 9px 16px rgba(0, 0, 0, 0.24);
+}
+
+.vcard.size-md .vcard-desc {
+  display: none;
+}
+
+.vcard.size-md .vcard-type-pill {
+  font-size: 0.5rem;
+  padding: 1px 5px;
+}
+
+.vcard.size-md .vcard-title {
+  font-size: 0.74rem;
+}
+
+.vcard.size-pile {
+  width: 82px;
+  height: 114px;
+  padding: 6px;
+  border-radius: 11px;
+}
+
+.vcard.size-pile .vcard-head,
+.vcard.size-pile .vcard-desc,
+.vcard.size-pile .vcard-type-pill {
+  display: none;
+}
+
+.vcard.size-pile .vcard-art-well {
+  margin: 0 0 4px;
+}
+
+.vcard.size-pile .vcard-title {
+  font-size: 0.64rem;
+  line-height: 1.08;
+}
+
+/* Body Organ Slots & Attached Status Modifiers */
+.organ-slot {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: default;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.organ-slot-status {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.organ-slot.state-infected .organ-slot-status {
+  background: #dc2626;
+  color: #fff;
+}
+
+.organ-slot.state-vaccinated .organ-slot-status {
+  background: #0d9488;
+  color: #fff;
+}
+
+.organ-slot.state-immunized .organ-slot-status {
+  background: #fbbf24;
+  color: #1c1917;
+}
+
+.organ-slot.state-infected .vcard {
+  border-color: #dc2626;
+}
+
+.organ-slot.state-vaccinated .vcard {
+  border-color: #0d9488;
+}
+
+.organ-slot.state-immunized .vcard {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.5), 0 4px 0 rgba(120, 53, 15, 0.4);
+}
+
+/* Modifier mini-cards tucked underneath */
+.mod-stack {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: flex;
+  gap: 2px;
+  z-index: 5;
+}
+
+.mod-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.mod-chip.mod-virus {
+  background: #fee2e2;
+}
+
+.mod-chip.mod-medicine {
+  background: #ccfbf1;
+}
+
+.mod-chip svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Targeting Highlights */
+.organ-slot.is-targetable {
+  cursor: pointer;
+  transform: translateY(-5px) scale(1.05);
+  z-index: 8;
+}
+
+.organ-slot.is-targetable .vcard {
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.9), 0 8px 18px rgba(0, 0, 0, 0.35);
+  animation: targetPulse 1.15s ease-in-out infinite;
+}
+
+.organ-slot.is-target-picked {
+  transform: translateY(-7px) scale(1.07);
+  z-index: 9;
+}
+
+.organ-slot.is-target-picked .vcard {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 4px #4ade80, 0 10px 22px rgba(0, 0, 0, 0.35);
+  animation: none;
+}
+
+.opponent-board.is-targetable {
+  cursor: pointer;
+  border-color: #fbbf24;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.78), 0 12px 26px rgba(0, 0, 0, 0.35);
+  transform: translateY(-3px);
+}
+
+.opponent-board.is-targetable:hover {
+  transform: translateY(-6px) scale(1.015);
+  background: rgba(251, 191, 36, 0.16);
+}
+
+.contagion-badge {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  font-size: 0.6rem;
+  font-weight: 800;
+  background: #dc2626;
+  color: #fff;
+  border: 1.5px solid #fff;
+  border-radius: 999px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Showcase Fan on Landing */
+.showcase-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 105%;
+  transition: transform 0.25s ease;
+}
+
+.showcase-card:hover {
+  z-index: 12 !important;
+}
+
+@keyframes targetPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.85), 0 8px 18px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.45), 0 12px 24px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (max-width: 560px) {
+  .vcard {
+    width: 98px;
+    height: 138px;
+    padding: 6px;
+  }
+
+  .vcard-desc {
+    display: none;
+  }
+
+  .vcard-title {
+    font-size: 0.74rem;
+  }
+
+  .vcard.size-md {
+    width: 74px;
+    height: 104px;
+    padding: 5px;
+  }
+
+  .vcard.size-md .vcard-type-pill {
+    display: none;
+  }
+
+  .vcard.size-md .vcard-title {
+    font-size: 0.62rem;
+  }
+}
